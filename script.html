@@ -1,0 +1,120 @@
+<script>
+    const produtos = [
+      { id: 1, nome: "Mouse Gamer RGB", preco: 12500, img: "https://picsum.photos/id/20/400/300" },
+      { id: 2, nome: "Teclado Mecânico RGB", preco: 28500, img: "https://picsum.photos/id/201/400/300" },
+      { id: 3, nome: "Headset Gamer 7.1", preco: 32000, img: "https://picsum.photos/id/180/400/300" },
+      { id: 4, nome: "Monitor 27\" 144Hz", preco: 85000, img: "https://picsum.photos/id/251/400/300" },
+      { id: 5, nome: "Cadeira Gamer Premium", preco: 95000, img: "https://picsum.photos/id/133/400/300" },
+      { id: 6, nome: "Controle PS5", preco: 45000, img: "https://picsum.photos/id/60/400/300" }
+    ];
+
+    let carrinho = [];
+
+    function renderProdutos() {
+      const grid = document.getElementById('product-grid');
+      if (!grid) return;
+      
+      grid.innerHTML = '';
+
+      produtos.forEach(prod => {
+        grid.innerHTML += `
+          <div class="product-card bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800">
+            <img src="\( {prod.img}" alt=" \){prod.nome}" class="w-full h-52 object-cover">
+            <div class="p-6">
+              <h3 class="font-bold text-xl">${prod.nome}</h3>
+              <p class="text-green-400 text-3xl font-bold mt-3">${prod.preco.toLocaleString('pt-AO')} Kz</p>
+              <button onclick="adicionarAoCarrinho(${prod.id})" 
+                      class="mt-6 w-full bg-green-500 hover:bg-green-600 text-black py-4 rounded-2xl font-bold text-lg transition">
+                Adicionar ao Carrinho
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function adicionarAoCarrinho(id) {
+      const produto = produtos.find(p => p.id === id);
+      if (!produto) return;
+
+      const item = carrinho.find(i => i.id === id);
+      if (item) {
+        item.quantidade++;
+      } else {
+        carrinho.push({...produto, quantidade: 1});
+      }
+
+      atualizarCarrinho();
+      
+      // Notificação
+      const notif = document.createElement('div');
+      notif.style.cssText = 'position:fixed; bottom:30px; right:30px; background:#22ff88; color:black; padding:16px 28px; border-radius:9999px; font-weight:bold; z-index:100; box-shadow: 0 0 20px rgba(34,255,136,0.5);';
+      notif.textContent = `${produto.nome} adicionado!`;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 2000);
+    }
+
+    function atualizarCarrinho() {
+      const countEl = document.getElementById('cart-count');
+      if (countEl) {
+        countEl.textContent = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+      }
+    }
+
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderCart();
+      }
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      const totalEl = document.getElementById('cart-total');
+      container.innerHTML = '';
+      let total = 0;
+
+      if (carrinho.length === 0) {
+        container.innerHTML = `<p class="text-center text-zinc-400 py-12 text-xl">Carrinho vazio...</p>`;
+        totalEl.textContent = '0 Kz';
+        return;
+      }
+
+      carrinho.forEach((item, index) => {
+        total += item.preco * item.quantidade;
+        container.innerHTML += `
+          <div class="flex gap-4 bg-zinc-800 p-4 rounded-2xl">
+            <img src="\( {item.img}" alt=" \){item.nome}" class="w-20 h-20 object-cover rounded-xl">
+            <div class="flex-1">
+              <h4 class="font-medium">${item.nome}</h4>
+              <p class="text-green-400">${item.preco.toLocaleString('pt-AO')} Kz × ${item.quantidade}</p>
+            </div>
+            <div class="text-right">
+              <button onclick="removerDoCarrinho(${index})" class="text-red-500 text-3xl leading-none hover:text-red-600">✕</button>
+              <p class="font-bold mt-2">${(item.preco * item.quantidade).toLocaleString('pt-AO')} Kz</p>
+            </div>
+          </div>
+        `;
+      });
+
+      totalEl.textContent = total.toLocaleString('pt-AO') + ' Kz';
+    }
+
+    function removerDoCarrinho(index) {
+      carrinho.splice(index, 1);
+      renderCart();
+      atualizarCarrinho();
+    }
+
+    function finalizarCompra() {
+      if (carrinho.length === 0) return;
+      alert("✅ Compra realizada com sucesso!\n\nObrigado por comprar na Dilson Negócios 🎮\n\nProjeto Escolar - Simulação");
+      carrinho = [];
+      atualizarCarrinho();
+      toggleCart();
+    }
+
+    // Iniciar
+    document.addEventListener('DOMContentLoaded', renderProdutos);
+</script>
